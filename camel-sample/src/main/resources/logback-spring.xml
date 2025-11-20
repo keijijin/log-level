@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+    <include resource="org/springframework/boot/logging/logback/defaults.xml"/>
+    
+    <property name="LOG_FILE" value="${LOG_FILE:-${LOG_PATH:-${LOG_TEMP:-${java.io.tmpdir:-/tmp}}/}camel-sample.log}"/>
+    <property name="LOG_PATTERN" value="%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] %logger{50} - %msg%n"/>
+    
+    <!-- コンソール出力 -->
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>${LOG_PATTERN}</pattern>
+            <charset>UTF-8</charset>
+        </encoder>
+    </appender>
+    
+    <!-- ファイル出力 -->
+    <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>logs/camel-sample.log</file>
+        <encoder>
+            <pattern>${LOG_PATTERN}</pattern>
+            <charset>UTF-8</charset>
+        </encoder>
+        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+            <fileNamePattern>logs/camel-sample-%d{yyyy-MM-dd}.%i.log</fileNamePattern>
+            <maxFileSize>10MB</maxFileSize>
+            <maxHistory>30</maxHistory>
+        </rollingPolicy>
+    </appender>
+    
+    <!-- ===================================== -->
+    <!-- 監視対象ロガーの設定 -->
+    <!-- ===================================== -->
+    
+    <!-- CamelContext起動・停止（INFO - 監視対象） -->
+    <logger name="org.apache.camel.impl.engine.DefaultCamelContext" level="INFO"/>
+    <logger name="org.apache.camel.impl.engine.AbstractCamelContext" level="INFO"/>
+    
+    <!-- RouteController（WARN - 監視対象） -->
+    <logger name="org.apache.camel.RouteController" level="WARN"/>
+    
+    <!-- FatalFallbackErrorHandler（WARN - 監視対象） -->
+    <logger name="org.apache.camel.processor.FatalFallbackErrorHandler" level="WARN"/>
+    
+    <!-- ErrorHandler（ERROR - 監視対象） -->
+    <logger name="org.apache.camel.processor.DefaultErrorHandler" level="ERROR"/>
+    
+    <!-- ===================================== -->
+    <!-- 静観対象ロガーの設定（抑止） -->
+    <!-- ===================================== -->
+    
+    <!-- RedeliveryPolicy（自動リトライ - 静観対象）-->
+    <!-- 本番環境ではERRORに設定して出力を抑止 -->
+    <logger name="org.apache.camel.processor.RedeliveryPolicy" level="WARN"/>
+    
+    <!-- JMS EndpointMessageListener（冗長警告 - 静観対象） -->
+    <!-- 本番環境ではERRORに設定して出力を抑止 -->
+    <logger name="org.apache.camel.component.jms.EndpointMessageListener" level="WARN"/>
+    
+    <!-- Artemis サーバーログ（接続クリーンアップ - 静観対象） -->
+    <!-- 本番環境ではERRORに設定して出力を抑止 -->
+    <logger name="org.apache.activemq.artemis.core.server" level="WARN"/>
+    
+    <!-- Message History（詳細トレース - 静観対象） -->
+    <!-- 本番環境ではWARN以上に設定するか、camel.main.message-history=falseで無効化 -->
+    <logger name="org.apache.camel.support.DefaultMessageHistory" level="INFO"/>
+    
+    <!-- ===================================== -->
+    <!-- その他のロガー設定 -->
+    <!-- ===================================== -->
+    
+    <!-- Camel内部ログは必要に応じて調整 -->
+    <logger name="org.apache.camel.impl" level="WARN"/>
+    <logger name="org.apache.camel.component" level="WARN"/>
+    
+    <!-- Spring Boot関連 -->
+    <logger name="org.springframework" level="WARN"/>
+    <logger name="org.springframework.boot" level="INFO"/>
+    
+    <!-- Artemis詳細ログは抑止 -->
+    <logger name="org.apache.activemq.artemis" level="WARN"/>
+    
+    <!-- アプリケーションログ -->
+    <logger name="com.example.camel" level="DEBUG"/>
+    
+    <!-- ルートロガー -->
+    <root level="INFO">
+        <appender-ref ref="CONSOLE"/>
+        <appender-ref ref="FILE"/>
+    </root>
+</configuration>

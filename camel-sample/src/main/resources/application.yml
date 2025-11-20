@@ -1,0 +1,64 @@
+spring:
+  application:
+    name: camel-log-sample
+  
+  # H2 Database設定
+  datasource:
+    url: jdbc:h2:mem:testdb
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: 
+  
+  h2:
+    console:
+      enabled: true
+
+# Camel設定
+camel:
+  springboot:
+    name: camel-log-sample
+    
+  # Message History機能の制御
+  main:
+    message-history: true  # サンプルログ出力のため有効化（本番ではfalse推奨）
+
+# Actuator設定
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,camelroutes,camelroutecontroller
+  endpoint:
+    health:
+      show-details: always
+
+# サーバー設定
+server:
+  port: 8080
+
+# ログレベル設定
+logging:
+  level:
+    root: INFO
+    org.apache.camel: INFO
+    org.apache.camel.impl.engine: INFO
+    org.apache.camel.processor: WARN
+    org.apache.activemq: WARN
+    com.example.camel: DEBUG
+    
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] %logger{36} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] %logger{36} - %msg%n"
+    
+  file:
+    name: logs/camel-sample.log
+    max-size: 10MB
+    max-history: 30
+
+# アプリケーション固有設定
+app:
+  order:
+    # エラーシミュレーション設定
+    simulate-error-rate: 0.4  # 40%の確率でエラーを発生させる（より多くのエラーログを出力）
+    simulate-retry: true       # リトライ動作をシミュレート
+
